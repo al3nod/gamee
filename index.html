@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة النصائح</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; direction: rtl; background: #667eea; min-height: 100vh; }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .screen { display: none; }
+        .screen.show { display: block; }
+        
+        .welcome {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        
+        .emoji { font-size: 80px; margin: 20px 0; }
+        h1 { font-size: 40px; color: #667eea; margin: 20px 0; }
+        h2 { font-size: 28px; color: #333; margin: 15px 0; }
+        p { font-size: 16px; color: #555; margin: 10px 0; }
+        
+        .student-box { 
+            background: #e0e7ff; 
+            border: 3px solid #667eea; 
+            border-radius: 15px; 
+            padding: 20px; 
+            margin: 20px 0; 
+        }
+        
+        .student-name { font-size: 26px; font-weight: bold; color: #333; }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            width: calc(100% - 20px);
+            transition: 0.3s;
+        }
+        
+        .btn-easy { background: #22c55e; color: white; }
+        .btn-easy:active { background: #16a34a; }
+        
+        .btn-medium { background: #eab308; color: black; }
+        .btn-medium:active { background: #ca8a04; }
+        
+        .btn-hard { background: #ef4444; color: white; }
+        .btn-hard:active { background: #dc2626; }
+        
+        .btn-blue { background: #3b82f6; color: white; }
+        .btn-blue:active { background: #1e40af; }
+        
+        .game-screen {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .score-box {
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .timer { background: #22c55e !important; color: white; }
+        .timer.warn { background: #eab308 !important; }
+        .timer.danger { background: #ef4444 !important; color: white; }
+        
+        .question { font-size: 24px; font-weight: bold; text-align: center; margin: 30px 0; }
+        
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 30px 0; }
+        
+        .option-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .option-btn.correct { background: #22c55e; }
+        .option-btn.wrong { background: #ef4444; }
+        
+        .feedback { text-align: center; font-size: 24px; font-weight: bold; margin: 20px 0; }
+        
+        .reward { background: #fef3c7; border: 2px solid #fbbf24; border-radius: 10px; padding: 15px; margin: 20px 0; display: none; }
+        .reward.show { display: block; }
+        
+        .next-btn { width: 100%; padding: 15px; display: none; margin-top: 20px; }
+        .next-btn.show { display: block; }
+        
+        .finish {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .finish-emoji { font-size: 100px; }
+        .final-score { font-size: 40px; font-weight: bold; color: #22c55e; margin: 20px 0; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Welcome -->
+    <div id="welcome" class="screen show">
+        <div class="welcome">
+            <div class="emoji">💡</div>
+            <h1>لعبة النصائح المشروطة</h1>
+            <h2>🎮 مرحباً بك!</h2>
+            
+            <div class="student-box">
+                <p>👨‍🎓 الطالب:</p>
+                <p class="student-name">أحمد عبد الغفار</p>
+            </div>
+            
+            <div class="student-box">
+                <p>💡 لكي تحصل على النصائح الذهبية يجب عليك أن تجيب على الأسئلة بشكل صحيح!</p>
+                <p><strong>كل إجابة صحيحة = 5 نقاط + نصيحة 🌱</strong></p>
+            </div>
+            
+            <button class="btn-easy" onclick="start('easy')">🌱 سهل</button>
+            <button class="btn-medium" onclick="start('medium')">⚡ متوسط</button>
+            <button class="btn-hard" onclick="start('hard')">🔥 صعب</button>
+        </div>
+    </div>
+    
+    <!-- Game -->
+    <div id="game" class="screen">
+        <div class="game-card">
+            <div class="top-bar">
+                <div class="score-box">🏆 <span id="score">0</span></div>
+                <div class="score-box timer" id="timerBox">⏱️ <span id="timer">30</span></div>
+                <div class="score-box">السؤال <span id="qnum">1</span>/10</div>
+            </div>
+            
+            <p style="text-align: center; color: #999; font-size: 12px;">اضغط ESC للإيقاف</p>
+            
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="reward" id="reward">
+                <h3>💚 نصيحة ذهبية:</h3>
+                <p id="reward-text"></p>
+            </div>
+            
+            <button class="btn-blue next-btn" id="nextBtn" onclick="next()">التالي ➜</button>
+        </div>
+    </div>
+    
+    <!-- Finish -->
+    <div id="finish" class="screen">
+        <div class="finish">
+            <div class="finish-emoji">🎉</div>
+            <h2>انتهت اللعبة!</h2>
+            <p class="final-score" id="finalScore">0 نقطة</p>
+            <p>شكراً لك على المساهمة في حماية البيئة! 🌍</p>
+            
+            <button class="btn-blue" onclick="goHome()">العودة للبداية 🏠</button>
+            <button class="btn-easy" onclick="start(game.level)">العب مجدداً 🔄</button>
+        </div>
+    </div>
+    
+    <!-- Pause -->
+    <div id="pauseBg" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+        <div class="welcome" style="width: 90%; max-width: 400px;">
+            <h2>⏸️ تم الإيقاف</h2>
+            <button class="btn-blue" onclick="pauseGame(false)">▶️ استمرار</button>
+            <button class="btn-medium" onclick="start(game.level)">🔄 إعادة</button>
+            <button class="btn-hard" onclick="goHome()">⛔ إيقاف</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const questions = {
+    easy: [
+        { q: '1 + 1 = ؟', a: '2', opts: ['1', '2', '3', '4'] },
+        { q: '10 - 3 = ؟', a: '7', opts: ['5', '7', '9', '6'] },
+        { q: '5 + 5 = ؟', a: '10', opts: ['8', '10', '12', '15'] },
+        { q: '2 × 3 = ؟', a: '6', opts: ['4', '5', '6', '8'] },
+        { q: '8 ÷ 2 = ؟', a: '4', opts: ['3', '4', '5', '6'] },
+        { q: 'كم عدد حروف الأبجدية العربية؟', a: '28', opts: ['26', '28', '30', '32'] },
+        { q: 'كم عدد أركان الإسلام؟', a: '5', opts: ['3', '4', '5', '6'] },
+        { q: 'في أي شهر يصوم المسلمون؟', a: 'رمضان', opts: ['شوال', 'رمضان', 'ذو الحجة', 'محرم'] },
+        { q: 'ما عاصمة مصر؟', a: 'القاهرة', opts: ['الإسكندرية', 'القاهرة', 'الجيزة', 'أسيوط'] },
+        { q: 'ما عاصمة السعودية؟', a: 'الرياض', opts: ['جدة', 'الرياض', 'الدمام', 'مكة'] },
+        { q: 'عاصمة الإمارات؟', a: 'أبو ظبي', opts: ['دبي', 'أبو ظبي', 'الشارقة', 'عجمان'] },
+        { q: 'كم عدد إمارات الإمارات؟', a: '7', opts: ['5', '6', '7', '8'] },
+        { q: 'ما لون البحر؟', a: 'أزرق', opts: ['أخضر', 'أزرق', 'أحمر', 'أسود'] },
+        { q: 'ما أكبر محيط في العالم؟', a: 'الهادئ', opts: ['الأطلسي', 'الهادئ', 'الهندي', 'المتجمد'] },
+        { q: 'كم عدد قارات الأرض؟', a: '7', opts: ['5', '6', '7', '8'] },
+        { q: 'كم عدد أيام الأسبوع؟', a: '7', opts: ['5', '6', '7', '8'] },
+        { q: 'أين تشرق الشمس؟', a: 'الشرق', opts: ['الغرب', 'الشرق', 'الشمال', 'الجنوب'] },
+        { q: 'كم عدد ألوان قوس قزح؟', a: '7', opts: ['6', '7', '8', '9'] },
+        { q: 'كم عدد أصابع اليد؟', a: '5', opts: ['4', '5', '6', '7'] },
+        { q: 'كم عدد سور القرآن الكريم؟', a: '114', opts: ['110', '112', '114', '116'] },
+        { q: 'كم عدد دول مجلس التعاون الخليجي؟', a: '6', opts: ['5', '6', '7', '8'] },
+        { q: 'ما أكبر كائن بحري؟', a: 'الحوت الأزرق', opts: ['سمك القرش', 'الحوت الأزرق', 'الأخطبوط', 'الدلفين'] },
+        { q: 'كم عدد أطراف نجمة البحر؟', a: '5', opts: ['4', '5', '6', '7'] },
+        { q: 'كم عدد ساعات اليوم؟', a: '24', opts: ['12', '20', '24', '30'] },
+        { q: 'كم عدد أركان الإيمان؟', a: '6', opts: ['5', '6', '7', '8'] },
+        { q: 'متى اتحدت الإمارات؟', a: '1971', opts: ['1968', '1970', '1971', '1975'] },
+        { q: 'ما أكبر إمارة في الإمارات؟', a: 'أبو ظبي', opts: ['دبي', 'أبو ظبي', 'الشارقة', 'رأس الخيمة'] },
+        { q: 'كم عدد جزر الإمارات؟', a: '200', opts: ['100', '200', '300', '400'] },
+        { q: 'ما أصغر قارة؟', a: 'أستراليا', opts: ['أفريقيا', 'أستراليا', 'أوروبا', 'آسيا'] },
+        { q: 'كم عدد أسنان الإنسان البالغ؟', a: '32', opts: ['28', '30', '32', '36'] }
+    ],
+    medium: [
+        { q: '15 + 25 = ؟', a: '40', opts: ['35', '40', '45', '50'] },
+        { q: '100 - 50 = ؟', a: '50', opts: ['40', '45', '50', '55'] },
+        { q: '20 × 5 = ؟', a: '100', opts: ['80', '90', '100', '110'] },
+        { q: '144 ÷ 12 = ؟', a: '12', opts: ['10', '12', '14', '16'] },
+        { q: 'كم عدد أحرف كلمة "أسد"؟', a: '3', opts: ['2', '3', '4', '5'] },
+        { q: 'ما الفعل الماضي لكلمة "يكتب"؟', a: 'كتب', opts: ['يكتب', 'كتب', 'اكتب', 'كاتب'] },
+        { q: 'ما معنى كلمة "الأرق"؟', a: 'عدم النوم', opts: ['الحزن', 'عدم النوم', 'الخوف', 'الألم'] },
+        { q: 'من هو خليفة الرسول الأول؟', a: 'أبو بكر الصديق', opts: ['عمر بن الخطاب', 'أبو بكر الصديق', 'عثمان', 'علي'] },
+        { q: 'في أي عام هاجر النبي للمدينة؟', a: '622 ميلادي', opts: ['600', '622 ميلادي', '640', '660'] },
+        { q: 'كم عدد الخلفاء الراشدين؟', a: '4', opts: ['3', '4', '5', '6'] },
+        { q: 'عاصمة كندا؟', a: 'أوتاوا', opts: ['تورنتو', 'أوتاوا', 'مونتريال', 'فانكوفر'] },
+        { q: 'عاصمة تركيا؟', a: 'أنقرة', opts: ['إسطنبول', 'أنقرة', 'إزمير', 'بورصة'] },
+        { q: 'كم عدد سكان العالم تقريباً؟', a: '8 مليار', opts: ['7 مليار', '8 مليار', '9 مليار', '10 مليار'] },
+        { q: 'ما أكبر دولة أفريقية من حيث السكان؟', a: 'نيجيريا', opts: ['مصر', 'نيجيريا', 'إثيوبيا', 'الكونغو'] },
+        { q: 'ما هي أكبر مدينة في الإمارات؟', a: 'دبي', opts: ['أبو ظبي', 'دبي', 'الشارقة', 'عجمان'] },
+        { q: 'ما هو برج خليفة؟', a: 'أطول برج في العالم', opts: ['أقدم برج', 'أطول برج في العالم', 'أجمل برج', 'أقصر برج'] },
+        { q: 'في أي إمارة يقع برج خليفة؟', a: 'دبي', opts: ['أبو ظبي', 'دبي', 'الشارقة', 'عجمان'] },
+        { q: 'كم عدد بحار العالم؟', a: '5', opts: ['3', '4', '5', '6'] },
+        { q: 'ما أعمق محيط في العالم؟', a: 'الهادئ', opts: ['الأطلسي', 'الهادئ', 'الهندي', 'المتجمد'] },
+        { q: 'ما هو أطول نهر في العالم؟', a: 'النيل', opts: ['الفرات', 'النيل', 'الأمازون', 'الدانوب'] },
+        { q: 'كم عدد سكان الإمارات تقريباً؟', a: '9 ملايين', opts: ['5 ملايين', '9 ملايين', '12 مليون', '15 مليون'] },
+        { q: 'كم عدد أيام شهر رمضان؟', a: '29 أو 30', opts: ['27', '28', '29 أو 30', '31'] },
+        { q: 'ما أطول سورة في القرآن؟', a: 'البقرة', opts: ['آل عمران', 'البقرة', 'النساء', 'المائدة'] },
+        { q: 'ما عدد ركعات صلاة الجمعة؟', a: '2', opts: ['1', '2', '3', '4'] },
+        { q: 'ما أكبر كائن بحري على الإطلاق؟', a: 'الحوت الأزرق', opts: ['سمك القرش', 'الحوت الأزرق', 'الأخطبوط', 'الديناصور البحري'] }
+    ],
+    hard: [
+        { q: '125 × 8 = ؟', a: '1000', opts: ['900', '950', '1000', '1050'] },
+        { q: '999 ÷ 9 = ؟', a: '111', opts: ['100', '110', '111', '112'] },
+        { q: '2048 ÷ 2 = ؟', a: '1024', opts: ['512', '1024', '2048', '4096'] },
+        { q: '√256 = ؟', a: '16', opts: ['12', '14', '16', '18'] },
+        { q: 'كم عدد أحزاب القرآن الكريم؟', a: '60', opts: ['50', '60', '70', '80'] },
+        { q: 'من هو مؤسس الدولة العثمانية؟', a: 'عثمان بك', opts: ['محمد الفاتح', 'عثمان بك', 'سليمان', 'مراد'] },
+        { q: 'في أي سنة فتح المسلمون الأندلس؟', a: '711 ميلادي', opts: ['700', '711 ميلادي', '720', '735'] },
+        { q: 'كم عدد أعضاء مجلس الأمن الدائمين؟', a: '5', opts: ['3', '4', '5', '6'] },
+        { q: 'ما هي أركان الحج؟', a: '4', opts: ['3', '4', '5', '6'] },
+        { q: 'ما عاصمة اليابان؟', a: 'طوكيو', opts: ['أوساكا', 'طوكيو', 'كيوتو', 'يوكوهاما'] },
+        { q: 'كم عدد دول الاتحاد الأوروبي؟', a: '27', opts: ['25', '26', '27', '28'] },
+        { q: 'ما أكبر صحراء في العالم؟', a: 'الصحراء الكبرى', opts: ['صحراء كالاهاري', 'الصحراء الكبرى', 'جوبي', 'أتاكاما'] },
+        { q: 'ما أصغر دولة في العالم؟', a: 'الفاتيكان', opts: ['موناكو', 'الفاتيكان', 'لوكسمبرج', 'سان مارينو'] },
+        { q: 'من هو مؤسس الإمارات؟', a: 'الشيخ زايد بن سلطان', opts: ['محمد بن راشد', 'الشيخ زايد بن سلطان', 'خليفة بن زايد', 'سلطان بن زايد'] },
+        { q: 'متى تأسست الإمارات؟', a: '2 ديسمبر 1971', opts: ['1 يناير 1970', '2 ديسمبر 1971', '15 أغسطس 1972', '3 مايو 1973'] },
+        { q: 'ما أعمق نقطة في المحيطات؟', a: '11000 متر', opts: ['8000', '10000', '11000 متر', '13000'] },
+        { q: 'كم عدد محيطات العالم؟', a: '5', opts: ['3', '4', '5', '6'] },
+        { q: 'ما أكبر بحيرة في العالم؟', a: 'بحر قزوين', opts: ['بحر قزوين', 'بحيرة بايكال', 'تنجانيقا', 'السوبيريور'] },
+        { q: 'ما أطول جزيرة في العالم؟', a: 'جرينلاند', opts: ['مدغشقر', 'جرينلاند', 'بورنيو', 'سومطرة'] },
+        { q: 'من هو رائد الفيزياء النسبية؟', a: 'ألبرت أينشتاين', opts: ['نيكولا تسلا', 'ألبرت أينشتاين', 'ماكس بلانك', 'رذرفورد'] },
+        { q: 'كم عدد جزر الإمارات؟', a: '200', opts: ['100', '200', '300', '400'] },
+        { q: 'ما أكبر إمارة من حيث المساحة؟', a: 'أبو ظبي', opts: ['دبي', 'أبو ظبي', 'الشارقة', 'رأس الخيمة'] },
+        { q: 'ما أطول سورة في القرآن؟', a: 'البقرة', opts: ['آل عمران', 'البقرة', 'النساء', 'المائدة'] },
+        { q: 'ما أطول نهر في العالم؟', a: 'النيل', opts: ['الفرات', 'النيل', 'الأمازون', 'الدانوب'] },
+        { q: 'ما أعمق بحيرة في العالم؟', a: 'بحيرة بايكال', opts: ['بحر قزوين', 'بحيرة بايكال', 'تنجانيقا', 'السوبيريور'] }
+    ]
+};
+
+const tips = [
+    // البيئة
+    '🌱 احرص على زراعة الأشجار فهي تنقي الهواء',
+    '💧 وفر الماء وأغلق الصنبور أثناء الاستحمام',
+    '♻️ أعد التدوير - فرّغ القمامة في أماكن مخصصة',
+    '🔌 أطفئ الأنوار عندما لا تحتاجها',
+    '🚴 استخدم الدراجة بدلاً من السيارة',
+    '🌍 كل طعاماً محلياً وقلل من المنتجات المستوردة',
+    '🐝 احم الحيوانات والنباتات النادرة',
+    '🛍️ استخدم أكياس قابلة للتحلل بدلاً من البلاستيك',
+    '☀️ استخدم الطاقة الشمسية في منزلك',
+    '🌾 قلل من استهلاك اللحوم وتناول الخضروات',
+    '🚫 لا تلقِ القمامة في الطبيعة أو البحار',
+    '💡 ابحث عن طرق مبتكرة للعيش صديقة للبيئة',
+    // الصحة
+    '💪 مارس الرياضة يومياً لـ 30 دقيقة على الأقل',
+    '😴 نم 8 ساعات يومياً للصحة الجيدة',
+    '🥗 اشرب الماء بكثرة طوال اليوم',
+    '🍎 كل الفواكه والخضروات يومياً',
+    '🚫 تجنب المشروبات الغازية والسكريات',
+    '🧘 مارس التأمل واليوجا للاسترخاء',
+    '🏥 زر الطبيب بانتظام للفحص الدوري',
+    '🦷 نظف أسنانك مرتين يومياً',
+    '🌙 تجنب السهر والنوم في وقت مناسب',
+    '🧠 أرح عقلك من الضغوط والتوتر',
+    // الدراسة والتعليم
+    '📚 اقرأ كتاباً واحداً كل شهر',
+    '✏️ ركز في الدرس وانتبه للمعلم',
+    '📝 اكتب الملاحظات المهمة أثناء الشرح',
+    '🎓 استذكر دروسك بانتظام',
+    '🤝 تعاون مع زملائك في الدراسة',
+    '💻 استخدم التكنولوجيا للتعليم المفيد',
+    '🏆 لا تستسلم وحاول مجدداً عند الفشل',
+    '⏰ ابدأ الاستذكار من الآن ولا تؤجل',
+    // الأخلاق والسلوك
+    '❤️ ساعد الآخرين بدون انتظار مقابل',
+    '🤐 كن صادقاً في كل أقوالك',
+    '😊 ابتسم وانشر الفرح من حولك',
+    '👂 استمع لآراء الآخرين باهتمام',
+    '🙏 كن متواضعاً وتجنب الغرور',
+    '💬 كلم والديك باحترام وحب',
+    '🙌 شكر الناس على مساعدتهم لك',
+    '🚫 تجنب الغيبة والنميمة',
+    '🤝 احترم الجميع بغض النظر عن اختلافهم',
+    '💝 أظهر الحب والشكر لعائلتك',
+    // المعرفة العامة
+    '🧠 تعلم شيئاً جديداً كل يوم',
+    '📰 اقرأ الأخبار لتكون على اطلاع',
+    '🌐 تعرف على ثقافات الشعوب المختلفة',
+    '🎨 مارس هواياتك المفضلة بحب',
+    '🎵 استمع للموسيقى الهادئة المريحة',
+    '✍️ كتابة يومياتك تساعدك على التعبير',
+    '🎬 شاهد الأفلام والمسلسلات المفيدة',
+    '🗣️ تعلم لغة جديدة كل فترة',
+    '🏅 طور مهاراتك باستمرار',
+    '💬 شارك معارفك مع الآخرين'
+];
+
+let game = {
+    level: null,
+    questions: [],
+    current: 0,
+    score: 0,
+    answered: false,
+    timer: 30,
+    interval: null,
+    paused: false
+};
+
+function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+function start(l) {
+    game.level = l;
+    game.questions = shuffle(questions[l]);
+    game.current = 0;
+    game.score = 0;
+    game.answered = false;
+    game.timer = 30;
+    game.paused = false;
+    
+    document.getElementById('welcome').classList.remove('show');
+    document.getElementById('finish').classList.remove('show');
+    document.getElementById('game').classList.add('show');
+    
+    showQ();
+    startT();
+}
+
+function showQ() {
+    const q = game.questions[game.current];
+    const o = shuffle(q.opts);
+    
+    document.getElementById('question').textContent = q.q;
+    document.getElementById('qnum').textContent = game.current + 1;
+    document.getElementById('score').textContent = game.score;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('reward').classList.remove('show');
+    document.getElementById('nextBtn').classList.remove('show');
+    
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    
+    o.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'option-btn';
+        b.textContent = opt;
+        b.onclick = () => ans(opt, q.a);
+        opts.appendChild(b);
+    });
+    
+    game.answered = false;
+}
+
+function ans(s, c) {
+    if (game.answered) return;
+    game.answered = true;
+    
+    document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled = true;
+        if (b.textContent === c) b.classList.add('correct');
+        else if (b.textContent === s) b.classList.add('wrong');
+    });
+    
+    if (s === c) {
+        document.getElementById('feedback').textContent = '✨ صحيح!';
+        game.score += 5;
+        document.getElementById('score').textContent = game.score;
+        document.getElementById('reward-text').textContent = tips[Math.floor(Math.random() * tips.length)];
+        document.getElementById('reward').classList.add('show');
+    } else {
+        document.getElementById('feedback').textContent = '❌ خطأ';
+    }
+    
+    document.getElementById('nextBtn').classList.add('show');
+}
+
+function next() {
+    if (game.current < game.questions.length - 1) {
+        game.current++;
+        game.timer = 30;
+        showQ();
+    } else {
+        end();
+    }
+}
+
+function startT() {
+    if (game.interval) clearInterval(game.interval);
+    game.interval = setInterval(() => {
+        if (!game.paused) {
+            game.timer--;
+            document.getElementById('timer').textContent = game.timer;
+            
+            const box = document.getElementById('timerBox');
+            if (game.timer > 10) box.className = 'score-box timer';
+            else if (game.timer > 5) box.className = 'score-box timer warn';
+            else box.className = 'score-box timer danger';
+            
+            if (game.timer < 0) next();
+        }
+    }, 1000);
+}
+
+function end() {
+    clearInterval(game.interval);
+    document.getElementById('game').classList.remove('show');
+    document.getElementById('finish').classList.add('show');
+    document.getElementById('finalScore').textContent = game.score + ' نقطة';
+}
+
+function goHome() {
+    clearInterval(game.interval);
+    document.getElementById('welcome').classList.add('show');
+    document.getElementById('game').classList.remove('show');
+    document.getElementById('finish').classList.remove('show');
+    document.getElementById('pauseBg').classList.add('hidden');
+}
+
+function pauseGame(p) {
+    game.paused = p;
+    if (p) document.getElementById('pauseBg').classList.remove('hidden');
+    else document.getElementById('pauseBg').classList.add('hidden');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('game').classList.contains('show')) {
+        pauseGame(!game.paused);
+    }
+});
+</script>
+
+</body>
+</html>
